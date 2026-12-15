@@ -102,11 +102,13 @@ resource "aws_route_table_association" "vpc1_private_route_table_association2" {
   route_table_id = aws_route_table.vpc1_private_route_table.id
 }
 
+resource "aws_security_group" "vpc1_sg" {
+  name        = "vpc1_sg"
+  description = "Security group for VPC1"
+  vpc_id      = aws_vpc.vpc1_vpc.id
 
 
-
-
-
+}
 
 
 
