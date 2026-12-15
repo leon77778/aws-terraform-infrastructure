@@ -33,10 +33,56 @@ resource "aws_subnet" "vpc1_subnet2" {
 
 
 
+resource "aws_internet_gateway" "vpc1_igw" {
+    vpc_id = aws_vpc.vpc1_vpc.id
+
+    tags = {
+        Name = "vpc1_igw"
+    }
+}
+
+resource "aws_route_table" "vpc1_route_table" {
+    vpc_id = aws_vpc.vpc1_vpc.id
+
+    route {
+        cidr_block = "0.0.0.0/0"
+        gateway_id = aws_internet_gateway.vpc1_igw.id
+    }
+
+    tags = {
+        Name = "vpc1_route_table"
+    }
+}
+
+resource "aws_route_table_association" "vpc1_route_table_association" {
+    subnet_id = aws_subnet.vpc1_subnet.id
+    route_table_id = aws_route_table.vpc1_route_table.id
+}
+resource "aws_route_table_association" "vpc1_route_table_association2" {
+    subnet_id = aws_subnet.vpc1_subnet2.id
+    route_table_id = aws_route_table.vpc1_route_table.id
+}
+
+resource "aws_subnet" "vpc1_private_subnet1"{
+    vpc_id = aws_vpc.vpc1_vpc.id
+    cidr_block = "10.0.3.0/24"
+    availability_zone = "eu-north-1a"
+
+    tags = {
+        Name = "vpc1_private_subnet1"
+    }
+}
 
 
+resource "aws_subnet" "vpc1_private_subnet2"{
+    vpc_id = aws_vpc.vpc1_vpc.id
+    cidr_block = "10.0.4.0/24"
+    availability_zone = "eu-north-1b"
 
-
+    tags = {
+        Name = "vpc1_private_subnet2"
+    }
+}
 
 
 moved {
