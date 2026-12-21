@@ -110,6 +110,19 @@ resource "aws_security_group" "vpc1_sg" {
 
 }
 
+resource "aws_instance" "instance1" {
+  ami                    = "ami-0a925b514f77b3e1e"
+  instance_type          = "t3.micro"
+  subnet_id              = aws_subnet.vpc1_subnet.id
+  vpc_security_group_ids = [aws_security_group.vpc1_sg.id]
+
+  tags = {
+    Name = "instance1"
+  }
+
+}
+
+
 
 
 
