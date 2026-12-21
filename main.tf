@@ -106,24 +106,44 @@ resource "aws_security_group" "vpc1_sg" {
   name        = "vpc1_sg"
   description = "Security group for VPC1"
   vpc_id      = aws_vpc.vpc1_vpc.id
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
 
+  }
 
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
 }
 
 resource "aws_instance" "instance1" {
-  ami                    = "ami-0a925b514f77b3e1e"
-  instance_type          = "t3.micro"
-  subnet_id              = aws_subnet.vpc1_subnet.id
-  vpc_security_group_ids = [aws_security_group.vpc1_sg.id]
+  ami                         = "ami-0a925b514f77b3e1e"
+  instance_type               = "t3.micro"
+  subnet_id                   = aws_subnet.vpc1_subnet.id
+  vpc_security_group_ids      = [aws_security_group.vpc1_sg.id]
+  associate_public_ip_address = true
+  user_data                   = <<-EOF
+  #!/bin/bash
+  dnf install -y httpd
+  systemctl enable httpd
+  systemctl start httpd
+  echo "My first AWS Terraform project" > /var/www/html/index.html
+EOF
 
   tags = {
     Name = "instance1"
   }
-
 }
 
-
-
+output "website_url" {
+  value = "http://${aws_instance.instance1.public_ip}"
+}
 
 
 
